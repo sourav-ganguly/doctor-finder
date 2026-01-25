@@ -23,7 +23,7 @@ class AppTheme {
         unselectedItemColor: secondaryTextColor,
         backgroundColor: OrionColors.surfaceBase,
       ),
-      cardTheme: const CardTheme(
+      cardTheme: const CardThemeData(
         color: OrionColors.surfaceCard,
         elevation: 2,
         shadowColor: OrionColors.surfaceTransparent20,

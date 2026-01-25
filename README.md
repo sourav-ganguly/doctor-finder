@@ -4,6 +4,17 @@ A Flutter application for finding and connecting with doctors.
 
 ## Local Environment Setup
 
+### 0. Flutter Version Management (FVM)
+
+This project uses FVM to pin the Flutter SDK version. Make sure FVM is installed, then run:
+
+```bash
+fvm install
+fvm use
+```
+
+Use `fvm flutter` instead of `flutter` for project commands.
+
 ### 1. Install Flutter
 
 1. Download Flutter SDK from the [official Flutter website](https://flutter.dev/docs/get-started/install)
@@ -53,7 +64,7 @@ A Flutter application for finding and connecting with doctors.
 
 2. Get dependencies:
    ```bash
-   flutter pub get
+   fvm flutter pub get
    ```
 
 3. Run the app:
@@ -63,14 +74,14 @@ A Flutter application for finding and connecting with doctors.
      3. Select a device/emulator from the bottom status bar
    - From terminal:
      ```bash
-     flutter run
+     fvm flutter run
      ```
 
 ### 4. Build and Deploy to Firebase Web Hosting
 
    ```bash
    # Build web version
-   flutter build web
+   fvm flutter build web
    
    # Deploy to Firebase
    firebase deploy
