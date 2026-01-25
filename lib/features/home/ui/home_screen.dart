@@ -53,7 +53,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ],
     );
-    const sideNavWidth = 150.0;
+    const sideNavWidth = 170.0;
     Widget navButton({
       required bool selected,
       required IconData icon,
@@ -73,8 +73,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               color: backgroundColor,
               borderRadius: BorderRadius.circular(12),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon, size: 22, color: color),
                 const SizedBox(width: 12),
@@ -112,31 +113,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: 12),
-                          navButton(
-                            selected: _currentIndex == 0,
-                            icon: Icons.medical_services,
-                            label: 'Search',
-                            onTap: () => setState(() => _currentIndex = 0),
-                          ),
-                          navButton(
-                            selected: _currentIndex == 1,
-                            icon: Icons.list,
-                            label: 'Feed',
-                            onTap: () => setState(() => _currentIndex = 1),
-                          ),
-                          const Spacer(),
-                          navButton(
-                            selected: _currentIndex == 2,
-                            icon: Icons.person,
-                            label: 'Me',
-                            onTap: () => setState(() => _currentIndex = 2),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: 12),
+                            navButton(
+                              selected: _currentIndex == 0,
+                              icon: Icons.medical_services,
+                              label: 'Search',
+                              onTap: () => setState(() => _currentIndex = 0),
+                            ),
+                            const SizedBox(height: 6),
+                            navButton(
+                              selected: _currentIndex == 1,
+                              icon: Icons.list,
+                              label: 'Feed',
+                              onTap: () => setState(() => _currentIndex = 1),
+                            ),
+                            const Spacer(),
+                            navButton(
+                              selected: _currentIndex == 2,
+                              icon: Icons.person,
+                              label: 'Me',
+                              onTap: () => setState(() => _currentIndex = 2),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        ),
                       ),
                     ),
                   ),
