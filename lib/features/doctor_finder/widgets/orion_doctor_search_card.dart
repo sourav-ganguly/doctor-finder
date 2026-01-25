@@ -36,7 +36,8 @@ class OrionDoctorSearchCard extends StatelessWidget {
             const SizedBox(height: 16),
             OrionAccentButton(
               label: 'Search Doctors',
-              variant: ButtonSizeVariant.large,
+              variant: ButtonSizeVariant.extraLarge,
+              fontWeight: FontWeight.w600,
               onPressed: onSearchPressed,
             ),
           ],

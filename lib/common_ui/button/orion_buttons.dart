@@ -3,6 +3,15 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 
 enum ButtonSizeVariant {
+  extraLarge(
+    height: 56.0,
+    width: 140.0,
+    horizontalPadding: 24,
+    verticalPadding: 16,
+    gap: 10,
+    iconSize: 24,
+    fontSize: 16.0,
+  ),
   large(
     height: 48.0,
     width: 122.0,
@@ -63,6 +72,7 @@ class BaseParentButton extends StatelessWidget {
   final bool hasBorder;
   final bool isLoading;
   final ButtonSizeVariant variant;
+  final FontWeight fontWeight;
   final VoidCallback? onPressed;
 
   const BaseParentButton({
@@ -78,6 +88,7 @@ class BaseParentButton extends StatelessWidget {
     this.hasBorder = false,
     this.isLoading = false,
     this.variant = ButtonSizeVariant.medium,
+    this.fontWeight = FontWeight.w500,
     this.onPressed,
   });
 
@@ -126,7 +137,7 @@ class BaseParentButton extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontSize: variant.fontSize,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: fontWeight,
                   ),
                 ),
                 if (suffixIcon != null) ...[
@@ -262,6 +273,7 @@ class OrionAccentButton extends StatelessWidget {
   final IconData? suffixIcon;
   final bool isLoading;
   final ButtonSizeVariant variant;
+  final FontWeight fontWeight;
   final VoidCallback? onPressed;
 
   const OrionAccentButton({
@@ -271,6 +283,7 @@ class OrionAccentButton extends StatelessWidget {
     this.suffixIcon,
     this.isLoading = false,
     this.variant = ButtonSizeVariant.medium,
+    this.fontWeight = FontWeight.w500,
     this.onPressed,
   });
 
@@ -287,6 +300,7 @@ class OrionAccentButton extends StatelessWidget {
       disabledForegroundColor: Colors.white70,
       isLoading: isLoading,
       variant: variant,
+      fontWeight: fontWeight,
       onPressed: onPressed,
     );
   }
