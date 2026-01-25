@@ -2,104 +2,86 @@
 
 A Flutter application for finding and connecting with doctors.
 
-## Local Environment Setup
+## Prerequisites
 
-### 0. Flutter Version Management (FVM)
+- Flutter SDK (managed via FVM in this project)
+- Dart (comes with Flutter)
+- Xcode (macOS) / Android Studio (Windows/Linux) for device emulators
+- Node.js (only needed for Firebase Hosting deploys)
 
-This project uses FVM to pin the Flutter SDK version. Make sure FVM is installed, then run:
+## Flutter Version Management (FVM)
+
+This project pins the Flutter SDK version using FVM. Install FVM once, then always use `fvm flutter` instead of `flutter`.
+
+Install FVM:
+
+```bash
+dart pub global activate fvm
+```
+
+Set up the project Flutter version:
 
 ```bash
 fvm install
 fvm use
 ```
 
-Use `fvm flutter` instead of `flutter` for project commands.
+## Install Dependencies
 
-### 1. Install Flutter
+```bash
+fvm flutter pub get
+```
 
-1. Download Flutter SDK from the [official Flutter website](https://flutter.dev/docs/get-started/install)
-   - For macOS: 
-     ```bash
-     # Using Homebrew
-     brew install flutter
-     ```
-   - For Windows: Download the Flutter SDK zip file and extract it to a desired location
-   - For Linux: Download the Flutter SDK tar file and extract it
+## Run the App
 
-2. Add Flutter to your path:
-   - For macOS/Linux: Add the following to your `~/.zshrc` or `~/.bashrc`:
-     ```bash
-     export PATH="$PATH:[PATH_TO_FLUTTER_SDK]/flutter/bin"
-     ```
-   - For Windows: Add Flutter SDK location to your System Environment Variables
+```bash
+fvm flutter run
+```
 
-3. Run `flutter doctor` in terminal to verify the installation and check for any missing dependencies:
-   ```bash
-   flutter doctor
-   ```
+Run on web:
 
-4. Install any missing dependencies that `flutter doctor` identifies
+```bash
+fvm flutter run -d chrome
+```
 
-### 2. IDE Setup (VSCode)
+## Build
 
-1. Install Visual Studio Code from [here](https://code.visualstudio.com/)
+```bash
+fvm flutter build apk
+fvm flutter build ios
+fvm flutter build web
+```
 
-2. Install required VSCode extensions:
-   - Flutter extension
-   - Dart extension
-   - (Optional) Flutter Widget Snippets
-   - (Optional) Awesome Flutter Snippets
+## Deploy Web to Firebase Hosting
 
-3. Configure Flutter in VSCode:
-   - Press `Cmd+Shift+P` (macOS) or `Ctrl+Shift+P` (Windows/Linux)
-   - Type "Flutter: Run Flutter Doctor" to verify setup
+1) Install Firebase CLI:
 
-### 3. Running the Project
+```bash
+npm install -g firebase-tools
+firebase login
+```
 
-1. Clone the repository:
-   ```bash
-   git clone [repository-url]
-   cd doctor_finder
-   ```
+2) Build and deploy:
 
-2. Get dependencies:
-   ```bash
-   fvm flutter pub get
-   ```
+```bash
+fvm flutter build web
+firebase deploy
+```
 
-3. Run the app:
-   - In VSCode:
-     1. Open the project folder
-     2. Press `F5` or go to Run > Start Debugging
-     3. Select a device/emulator from the bottom status bar
-   - From terminal:
-     ```bash
-     fvm flutter run
-     ```
+## IDE Setup (VSCode)
 
-### 4. Build and Deploy to Firebase Web Hosting
+Install the Flutter and Dart extensions, then run:
 
-   ```bash
-   # Build web version
-   fvm flutter build web
-   
-   # Deploy to Firebase
-   firebase deploy
-   ```
-
-After successful deployment, Firebase will provide you with a hosting URL where your app is live.
+```bash
+fvm flutter doctor
+```
 
 ## Troubleshooting
 
-If you encounter any issues:
+- `fvm flutter doctor` to check environment health
+- `fvm flutter clean` then `fvm flutter pub get`
 
-1. Run `flutter doctor` to identify any setup problems
-2. Ensure all dependencies are up to date with `flutter pub get`
-3. Clean the project with `flutter clean` and rebuild
-4. Check if your IDE Flutter/Dart extensions are up to date
+## Resources
 
-## Additional Resources
-
-- [Flutter Documentation](https://flutter.dev/docs)
-- [Dart Documentation](https://dart.dev/guides)
-- [VSCode Flutter Setup Guide](https://flutter.dev/docs/development/tools/vs-code)
+- Flutter docs: https://flutter.dev/docs
+- FVM docs: https://fvm.app
