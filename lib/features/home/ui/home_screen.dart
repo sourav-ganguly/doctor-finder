@@ -60,22 +60,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       required String label,
       required VoidCallback onTap,
     }) {
-      final color = selected ? AppTheme.primaryColor : OrionColors.textBody;
+      final color =
+          selected ? AppTheme.primaryColor : OrionColors.neutral600;
       final backgroundColor =
           selected ? OrionColors.litmus100 : Colors.transparent;
       return Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: Container(
             decoration: BoxDecoration(
               color: backgroundColor,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon, size: 22, color: color),
                 const SizedBox(width: 12),
@@ -83,8 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   label,
                   style: TextStyle(
                     color: color,
-                    fontWeight:
-                        selected ? FontWeight.w600 : FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
