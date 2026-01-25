@@ -29,6 +29,7 @@ migrate_working_dir/
 .firebase/
 .flutter-plugins
 .flutter-plugins-dependencies
+.fvm/flutter_sdk
 .pub-cache/
 .pub/
 /build/

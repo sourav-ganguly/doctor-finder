@@ -21,7 +21,7 @@ class _SplashScreenState extends State<SplashScreen> {
   _navigateToHome() async {
     await Future.delayed(const Duration(seconds: 0));
     if (!mounted) return;
-    ProviderLearningScreen.open(context);
+    HomeScreen.open(context);
   }
 
   @override
