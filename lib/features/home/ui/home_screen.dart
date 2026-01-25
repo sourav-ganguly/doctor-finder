@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers/ui_layout_provider.dart';
+import '../../../core/theme/app_theme.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -52,26 +53,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ],
     );
-    final navigationRail = NavigationRail(
-      selectedIndex: _currentIndex,
-      onDestinationSelected: (index) =>
-          setState(() => _currentIndex = index),
-      labelType: NavigationRailLabelType.all,
-      destinations: const [
-        NavigationRailDestination(
-          icon: Icon(Icons.medical_services),
-          label: Text('Search'),
+    const sideNavWidth = 150.0;
+    Widget navButton({
+      required bool selected,
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+    }) {
+      final color = selected ? AppTheme.primaryColor : OrionColors.textBody;
+      final backgroundColor =
+          selected ? OrionColors.litmus100 : Colors.transparent;
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: color),
+                const SizedBox(width: 12),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontWeight:
+                        selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        NavigationRailDestination(
-          icon: Icon(Icons.list),
-          label: Text('Feed'),
-        ),
-        NavigationRailDestination(
-          icon: Icon(Icons.person),
-          label: Text('Me'),
-        ),
-      ],
-    );
+      );
+    }
     return Banner(
       message: 'BETA',
       textDirection: TextDirection.ltr,
@@ -81,9 +101,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ? Row(
                 children: [
                   SafeArea(
-                    child: navigationRail,
+                    child: Container(
+                      width: sideNavWidth,
+                      decoration: const BoxDecoration(
+                        color: OrionColors.neutral25,
+                        border: Border(
+                          right: BorderSide(
+                            color: OrionColors.neutral100,
+                            width: 1,
+                          ),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 12),
+                          navButton(
+                            selected: _currentIndex == 0,
+                            icon: Icons.medical_services,
+                            label: 'Search',
+                            onTap: () => setState(() => _currentIndex = 0),
+                          ),
+                          navButton(
+                            selected: _currentIndex == 1,
+                            icon: Icons.list,
+                            label: 'Feed',
+                            onTap: () => setState(() => _currentIndex = 1),
+                          ),
+                          const Spacer(),
+                          navButton(
+                            selected: _currentIndex == 2,
+                            icon: Icons.person,
+                            label: 'Me',
+                            onTap: () => setState(() => _currentIndex = 2),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                      ),
+                    ),
                   ),
-                  const VerticalDivider(width: 1),
                   Expanded(
                     child: _screens[_currentIndex],
                   ),
