@@ -26,8 +26,27 @@ class OrionDoctorSearchCard extends StatelessWidget {
               decoration: InputDecoration(
                 hintText:
                     'Describe your symptoms, I\'ll find the right doctor for you...',
+                hintStyle: TextStyle(color: Colors.grey.shade700),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: Colors.grey.shade400,
+                    width: 1,
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: Colors.grey.shade400,
+                    width: 1,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: Colors.grey.shade500,
+                    width: 1,
+                  ),
                 ),
                 filled: true,
                 fillColor: Colors.grey[50],
