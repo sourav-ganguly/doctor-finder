@@ -43,7 +43,7 @@ class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
   Widget build(BuildContext context) {
     final selectedArea = ref.watch(doctorAreaProvider);
     final query = ref.watch(doctorSearchProvider);
-    final doctors = ref.watch(doctorListProvider(query));
+    final hasSearch = query.isNotEmpty;
     final size = MediaQuery.sizeOf(context);
     final isDesktop = size.width >= 900 && size.height >= 600;
 
@@ -70,43 +70,48 @@ class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            const OrionHomeAppBar(),
-            SliverToBoxAdapter(
-              child: content(
-                OrionDoctorSearchCard(
-                  controller: _searchController,
-                  onSearchPressed: _handleSearch,
-                  selectedArea: selectedArea,
-                  onAreaChanged: _selectArea,
-                ),
-              ),
-            ),
-            doctors.when(
-              loading: () => message(const CircularProgressIndicator()),
-              error: (error, stackTrace) => message(
-                Text(
-                  'Error: $error',
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-              data: (results) {
-                if (results.isEmpty && query.isNotEmpty) {
-                  return message(const Text(
-                    'No doctors matched your search.',
-                    textAlign: TextAlign.center,
-                  ));
-                }
-                return SliverList.builder(
-                  itemCount: results.length,
-                  itemBuilder: (context, index) => content(
-                    OrionDoctorListItemCard(doctor: results[index]),
+        body: Center(
+          child: CustomScrollView(
+            shrinkWrap: !hasSearch,
+            slivers: [
+              const OrionHomeAppBar(),
+              SliverToBoxAdapter(
+                child: content(
+                  OrionDoctorSearchCard(
+                    controller: _searchController,
+                    onSearchPressed: _handleSearch,
+                    selectedArea: selectedArea,
+                    onAreaChanged: _selectArea,
                   ),
-                );
-              },
-            ),
-          ],
+                ),
+              ),
+              if (hasSearch)
+                ref.watch(doctorListProvider(query)).when(
+                      loading: () => message(const CircularProgressIndicator()),
+                      error: (error, stackTrace) => message(
+                        Text(
+                          'Error: $error',
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.error),
+                        ),
+                      ),
+                      data: (results) {
+                        if (results.isEmpty) {
+                          return message(const Text(
+                            'No doctors matched your search.',
+                            textAlign: TextAlign.center,
+                          ));
+                        }
+                        return SliverList.builder(
+                          itemCount: results.length,
+                          itemBuilder: (context, index) => content(
+                            OrionDoctorListItemCard(doctor: results[index]),
+                          ),
+                        );
+                      },
+                    ),
+            ],
+          ),
         ),
       ),
     );
