@@ -137,7 +137,8 @@ class OrionDoctorSearchCard extends StatelessWidget {
                   style: style,
                   cursorColor: OrionColors.surfaceBrand,
                   decoration: InputDecoration(
-                    isDense: true,
+                    // Keep the field as tall as the buttons on compact desktops.
+                    isDense: false,
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     border: InputBorder.none,
                     hintText: inlineWidth >= 90 && inlineWidth < 200
