@@ -4,6 +4,8 @@ import 'package:doctor_finder/features/doctor_finder/providers/doctor_provider.d
 import 'package:doctor_finder/features/doctor_finder/repositories/doctor_repository.dart';
 import 'package:doctor_finder/features/doctor_finder/screens/doctor_detail_screen.dart';
 import 'package:doctor_finder/features/doctor_finder/screens/doctor_finder_screen.dart';
+import 'package:doctor_finder/features/doctor_finder/widgets/orion_doctor_search_card.dart';
+import 'package:doctor_finder/features/home/ui/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +48,44 @@ class _Repository implements DoctorRepository {
 }
 
 void main() {
+  for (final size in [const Size(1280, 900), const Size(375, 700)]) {
+    testWidgets('logo and search stay centered until submission at $size',
+        (tester) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(ProviderScope(
+        overrides: [doctorRepositoryProvider.overrideWithValue(_Repository())],
+        child:
+            MaterialApp(theme: AppTheme.lightTheme, home: const HomeScreen()),
+      ));
+      await tester.pumpAndSettle();
+
+      final page = tester.getRect(find.byType(DoctorFinderScreen));
+      final header = find.byType(AppBar);
+      final logo = find.descendant(of: header, matching: find.byType(Image));
+      final search = find.byType(OrionDoctorSearchCard);
+      void expectCentered() {
+        final group =
+            tester.getRect(header).expandToInclude(tester.getRect(search));
+        expect(group.center, page.center);
+        expect(tester.getCenter(logo).dx, page.center.dx);
+        expect(tester.getCenter(search).dx, page.center.dx);
+      }
+
+      expectCentered();
+      await tester.enterText(find.byType(TextField), 'Headache\nfor two days');
+      await tester.pumpAndSettle();
+      expectCentered();
+
+      await tester.tap(find.byTooltip('Search doctors'));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(header).top, page.top);
+      expect(tester.getRect(search).top, tester.getRect(header).bottom);
+      expect(tester.getRect(find.text('Dr Khan')).top,
+          greaterThan(tester.getRect(search).bottom));
+    });
+  }
+
   testWidgets(
       'area selection leaves symptom results and practice addresses unchanged',
       (tester) async {

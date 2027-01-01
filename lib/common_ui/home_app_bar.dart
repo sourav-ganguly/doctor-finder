@@ -24,7 +24,7 @@ class OrionHomeAppBar extends StatelessWidget {
       automaticallyImplyLeading: showBackButton,
       leading: showBackButton ? const BackButton() : null,
       flexibleSpace: FlexibleSpaceBar(
-        centerTitle: showBackButton ? true : null,
+        centerTitle: true,
         titlePadding: showBackButton ? const EdgeInsets.only(bottom: 24) : null,
         title: Image.asset(
           'assets/find_the_doc.png',
