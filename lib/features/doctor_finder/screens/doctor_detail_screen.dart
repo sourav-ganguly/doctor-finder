@@ -4,20 +4,13 @@ import '../models/doctor_data_model.dart';
 
 class DoctorDetailScreen extends StatelessWidget {
   final DoctorDataModel doctor;
+  final String address;
 
   const DoctorDetailScreen({
     super.key,
     required this.doctor,
+    required this.address,
   });
-
-  String _doctorLocation() {
-    if (doctor.clinics.isNotEmpty) {
-      return doctor.clinics.first;
-    } else if (doctor.chambers.isNotEmpty) {
-      return doctor.chambers.first;
-    }
-    return doctor.location;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +48,7 @@ class DoctorDetailScreen extends StatelessWidget {
             _buildInfoSection(
               context,
               title: 'Location',
-              content: _doctorLocation(),
+              content: address,
             ),
             _buildInfoSection(
               context,

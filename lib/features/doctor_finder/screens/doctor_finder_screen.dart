@@ -2,7 +2,6 @@ import 'package:doctor_finder/common_ui/home_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../models/doctor_data_model.dart';
 import '../providers/doctor_provider.dart';
 import '../widgets/orion_doctor_list_item_card.dart';
 import '../widgets/orion_doctor_search_card.dart';
@@ -15,20 +14,9 @@ class DoctorFinderScreen extends ConsumerStatefulWidget {
 }
 
 class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  static const double _desktopMaxContentWidth = 840;
-
-  @override
-  void initState() {
-    super.initState();
-    // Initialize controller with current search query
-    _searchController.text = ref.read(doctorSearchProvider);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-  }
+  late final _searchController = TextEditingController(
+    text: ref.read(doctorSearchProvider),
+  );
 
   @override
   void dispose() {
@@ -37,136 +25,102 @@ class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
   }
 
   void _handleSearch() {
+    final query = _searchController.text.trim();
+    if (query.isEmpty) return;
     FocusScope.of(context).unfocus();
-    ref.read(doctorSearchProvider.notifier).state = _searchController.text;
+    if (query == ref.read(doctorSearchProvider)) {
+      ref.invalidate(doctorListProvider(query));
+    } else {
+      ref.read(doctorSearchProvider.notifier).state = query;
+    }
+  }
+
+  void _selectArea(String? area) {
+    ref.read(doctorAreaProvider.notifier).state = area;
   }
 
   @override
   Widget build(BuildContext context) {
-    final searchQuery = ref.watch(doctorSearchProvider);
-    final doctorsAsync = ref.watch(doctorListProvider(searchQuery));
+    final selectedArea = ref.watch(doctorAreaProvider);
+    final matches = ref.watch(doctorMatchesProvider);
     final size = MediaQuery.sizeOf(context);
     final isDesktop = size.width >= 900 && size.height >= 600;
+
+    Widget content(Widget child) {
+      if (!isDesktop) return child;
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 840),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: child,
+          ),
+        ),
+      );
+    }
+
+    Widget message(Widget child) => SliverToBoxAdapter(
+          child: content(Padding(
+            padding: const EdgeInsets.all(16),
+            child: Center(child: child),
+          )),
+        );
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        body: isDesktop
-            ? _buildDesktopBody(context, doctorsAsync)
-            : _buildMobileBody(context, doctorsAsync),
-      ),
-    );
-  }
-
-  Widget _buildMobileBody(
-    BuildContext context,
-    AsyncValue<List<DoctorDataModel>> doctorsAsync,
-  ) {
-    return CustomScrollView(
-      slivers: [
-        const OrionHomeAppBar(),
-        SliverToBoxAdapter(
-          child: OrionDoctorSearchCard(
-            controller: _searchController,
-            onSearchPressed: _handleSearch,
-          ),
-        ),
-        doctorsAsync.when(
-          loading: () => const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(
-                child: CircularProgressIndicator(),
-              ),
-            ),
-          ),
-          error: (error, stackTrace) => SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Error: ${error.toString()}',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.red,
-                    ),
-              ),
-            ),
-          ),
-          data: (doctors) => SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => OrionDoctorListItemCard(
-                doctor: doctors[index],
-              ),
-              childCount: doctors.length,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDesktopBody(
-    BuildContext context,
-    AsyncValue<List<DoctorDataModel>> doctorsAsync,
-  ) {
-    return CustomScrollView(
-      slivers: [
-        const OrionHomeAppBar(),
-        SliverToBoxAdapter(
-          child: _desktopConstrained(
-            OrionDoctorSearchCard(
-              controller: _searchController,
-              onSearchPressed: _handleSearch,
-            ),
-          ),
-        ),
-        doctorsAsync.when(
-          loading: () => SliverToBoxAdapter(
-            child: _desktopConstrained(
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(
-                  child: CircularProgressIndicator(),
+        body: CustomScrollView(
+          slivers: [
+            const OrionHomeAppBar(),
+            SliverToBoxAdapter(
+              child: content(
+                OrionDoctorSearchCard(
+                  controller: _searchController,
+                  onSearchPressed: _handleSearch,
+                  selectedArea: selectedArea,
+                  onAreaChanged: _selectArea,
                 ),
               ),
             ),
-          ),
-          error: (error, stackTrace) => SliverToBoxAdapter(
-            child: _desktopConstrained(
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  'Error: ${error.toString()}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.red,
+            matches.when(
+              loading: () => message(const CircularProgressIndicator()),
+              error: (error, stackTrace) => message(
+                Text(
+                  'Error: $error',
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+              data: (results) {
+                if (results.isEmpty &&
+                    ref.read(doctorSearchProvider).isNotEmpty) {
+                  return message(Column(
+                    children: [
+                      Text(
+                        selectedArea == null
+                            ? 'No doctors matched your search.'
+                            : 'No matching doctors in $selectedArea.',
+                        textAlign: TextAlign.center,
                       ),
-                ),
-              ),
+                      if (selectedArea != null)
+                        TextButton(
+                          onPressed: () => _selectArea(null),
+                          child: const Text('Show all Dhaka'),
+                        ),
+                    ],
+                  ));
+                }
+                return SliverList.builder(
+                  itemCount: results.length,
+                  itemBuilder: (context, index) => content(
+                    OrionDoctorListItemCard(
+                      doctor: results[index].doctor,
+                      address: results[index].address,
+                    ),
+                  ),
+                );
+              },
             ),
-          ),
-          data: (doctors) => SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => _desktopConstrained(
-                OrionDoctorListItemCard(
-                  doctor: doctors[index],
-                ),
-              ),
-              childCount: doctors.length,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _desktopConstrained(Widget child) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: _desktopMaxContentWidth,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: child,
+          ],
         ),
       ),
     );

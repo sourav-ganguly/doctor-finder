@@ -5,20 +5,13 @@ import '../screens/doctor_detail_screen.dart';
 
 class OrionDoctorListItemCard extends StatelessWidget {
   final DoctorDataModel doctor;
+  final String address;
 
   const OrionDoctorListItemCard({
     super.key,
     required this.doctor,
+    required this.address,
   });
-
-  String _doctorLocation() {
-    if (doctor.clinics.isNotEmpty) {
-      return doctor.clinics.first;
-    } else if (doctor.chambers.isNotEmpty) {
-      return doctor.chambers.first;
-    }
-    return doctor.location;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +24,8 @@ class OrionDoctorListItemCard extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => DoctorDetailScreen(doctor: doctor),
+              builder: (context) =>
+                  DoctorDetailScreen(doctor: doctor, address: address),
             ),
           );
         },
@@ -69,7 +63,7 @@ class OrionDoctorListItemCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      _doctorLocation(),
+                      address,
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
