@@ -22,15 +22,13 @@ class OrionHomeAppBar extends StatelessWidget {
       backgroundColor: Colors.white,
       foregroundColor: OrionColors.textBrand,
       automaticallyImplyLeading: showBackButton,
-      leading: showBackButton
-          ? IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.of(context).pop(),
-            )
-          : null,
+      leading: showBackButton ? const BackButton() : null,
       flexibleSpace: FlexibleSpaceBar(
+        centerTitle: showBackButton ? true : null,
+        titlePadding: showBackButton ? const EdgeInsets.only(bottom: 24) : null,
         title: Image.asset(
           'assets/find_the_doc.png',
+          semanticLabel: 'Find the doc',
           width: 180,
           height: 45,
         ),

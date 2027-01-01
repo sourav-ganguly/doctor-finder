@@ -2,6 +2,7 @@ import 'package:doctor_finder/core/theme/app_theme.dart';
 import 'package:doctor_finder/features/doctor_finder/models/doctor_data_model.dart';
 import 'package:doctor_finder/features/doctor_finder/providers/doctor_provider.dart';
 import 'package:doctor_finder/features/doctor_finder/repositories/doctor_repository.dart';
+import 'package:doctor_finder/features/doctor_finder/screens/doctor_detail_screen.dart';
 import 'package:doctor_finder/features/doctor_finder/screens/doctor_finder_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,9 +87,12 @@ void main() {
     expect(find.text('Mirpur'), findsOneWidget);
     expectAllDoctors();
 
+    expect(find.byIcon(Icons.phone), findsNothing);
     await tester.tap(find.text('Dr Khan'));
     await tester.pumpAndSettle();
     expect(find.text('Clinic, Panthapath'), findsOneWidget);
+    expect(find.text('Phone'), findsNothing);
+    expect(find.text('About'), findsNothing);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
@@ -99,5 +103,45 @@ void main() {
     expect(find.text('All Dhaka'), findsOneWidget);
     expectAllDoctors();
     expect(repository.searches, ['headache']);
+  });
+
+  testWidgets('profile adapts to phone width and keeps long details readable',
+      (tester) async {
+    final doctor = DoctorDataModel(
+      id: 3,
+      name: 'Dr Shihan Mahmud Redwanul Huq',
+      title: 'Associate Consultant, Internal Medicine & ICU',
+      speciality: 'Internal Medicine',
+      educationalDegree:
+          'MBBS, MRCP (UK), MRCPE, Fellowship in Intensive Care Medicine (India)',
+      location: 'Dhaka',
+      clinics: ['Square Hospital, Panthapath'],
+      chambers: [],
+      phoneNumber: '0123456789',
+      description: 'First paragraph.\n\nSecond paragraph.',
+    );
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: DoctorDetailScreen(doctor: doctor),
+    ));
+    await tester.pumpAndSettle();
+
+    final speciality = find.text('Speciality');
+    final location = find.text('Location');
+    expect(tester.getTopLeft(speciality).dy, tester.getTopLeft(location).dy);
+    expect(tester.getSize(find.byType(Card)).width, lessThanOrEqualTo(760));
+    expect(find.text(doctor.phoneNumber!), findsOneWidget);
+    expect(find.text(doctor.educationalDegree), findsOneWidget);
+
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(location).dy,
+        greaterThan(tester.getTopLeft(speciality).dy));
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text(doctor.description));
+    await tester.pumpAndSettle();
+    expect(find.text(doctor.description).hitTestable(), findsOneWidget);
   });
 }

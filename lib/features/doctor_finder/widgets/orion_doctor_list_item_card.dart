@@ -14,6 +14,7 @@ class OrionDoctorListItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final phone = doctor.phoneNumber?.trim() ?? '';
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -43,17 +44,17 @@ class OrionDoctorListItemCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(Icons.phone, size: 16),
-                  const SizedBox(width: 8),
-                  Text(
-                    doctor.phoneNumber ?? '1232156',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
+              if (phone.isNotEmpty) ...[
+                Row(
+                  children: [
+                    const Icon(Icons.phone, size: 16),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: Text(phone, style: theme.textTheme.bodyMedium)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+              ],
               Row(
                 children: [
                   const Icon(Icons.location_on, size: 16),
