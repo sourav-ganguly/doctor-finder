@@ -1,3 +1,4 @@
+import 'package:doctor_finder/features/doctor_finder/data/dhaka_areas.dart';
 import 'package:doctor_finder/features/doctor_finder/widgets/orion_doctor_search_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -35,6 +36,32 @@ Future<void> pumpCard(
 void main() {
   final field = find.byType(TextField);
   final send = find.byTooltip('Search doctors');
+
+  test('area picker lists only major Dhaka areas', () {
+    expect(dhakaAreas.length, inInclusiveRange(10, 15));
+    expect(dhakaAreas,
+        containsAll(['Uttara', 'Mirpur', 'Bashundhara', 'Gulshan']));
+    expect(dhakaAreas, isNot(contains('Uttara East')));
+    expect(dhakaAreas, isNot(contains('Mirpur DOHS')));
+  });
+
+  testWidgets('area and send buttons have matching visible heights',
+      (tester) async {
+    await pumpCard(tester, width: 760);
+    final area = find.widgetWithText(TextButton, 'All Dhaka');
+    Rect surface(Finder button) => tester.getRect(
+          find.descendant(of: button, matching: find.byType(Material)),
+        );
+
+    for (final input in ['Cough', 'Cough\nHeadache']) {
+      await tester.enterText(field, input);
+      await tester.pumpAndSettle();
+      final areaRect = surface(area);
+      final sendRect = surface(find.byType(IconButton));
+      expect(areaRect.height, sendRect.height);
+      expect(areaRect.center.dy, sendRect.center.dy);
+    }
+  });
 
   for (final input in {
     'wrapped': List.filled(15, 'headache').join(' '),
@@ -88,7 +115,7 @@ void main() {
   });
 
   testWidgets('long selected area fits at narrow width', (tester) async {
-    const area = 'Tejgaon Industrial Area';
+    const area = 'Mohammadpur';
     await pumpCard(tester, width: 320, area: area);
     expect(tester.takeException(), isNull);
     expect(find.textContaining(area), findsOneWidget);

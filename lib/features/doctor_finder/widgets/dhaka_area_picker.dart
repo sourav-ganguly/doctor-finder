@@ -6,26 +6,39 @@ import '../data/dhaka_areas.dart';
 const _allDhaka = 'All Dhaka';
 
 class DhakaAreaPicker extends StatelessWidget {
+  static const _iconSize = 22.0;
+  static const _gap = 4.0;
+  static const _padding = EdgeInsets.symmetric(horizontal: 8);
+
+  final double height;
   final String? selectedArea;
   final ValueChanged<String?> onAreaChanged;
 
   const DhakaAreaPicker({
     super.key,
+    required this.height,
     required this.selectedArea,
     required this.onAreaChanged,
   });
 
   String get label => selectedArea ?? _allDhaka;
 
+  TextStyle _labelStyle(BuildContext context) =>
+      Theme.of(context).textTheme.bodyLarge!.copyWith(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+          );
+
   double preferredWidth(BuildContext context) {
     final labelWidth = TextPainter.computeWidth(
-      text:
-          TextSpan(text: label, style: Theme.of(context).textTheme.labelLarge),
+      text: TextSpan(text: label, style: _labelStyle(context)),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     );
-    // Two 18px icons, the gap after the pin and horizontal button padding.
-    return labelWidth.ceilToDouble() + 2 * 18 + 4 + 2 * 6;
+    return labelWidth.ceilToDouble() +
+        2 * _iconSize +
+        _gap +
+        _padding.horizontal;
   }
 
   Future<void> _pickArea(BuildContext context) async {
@@ -46,20 +59,23 @@ class DhakaAreaPicker extends StatelessWidget {
         onPressed: () => _pickArea(context),
         style: TextButton.styleFrom(
           foregroundColor: OrionColors.textBody,
-          textStyle: Theme.of(context).textTheme.labelLarge,
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          textStyle: _labelStyle(context),
+          fixedSize: Size.fromHeight(height),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          visualDensity: VisualDensity.standard,
+          padding: _padding,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.location_on_outlined,
-                size: 18, color: OrionColors.shapeBrand),
-            const SizedBox(width: 4),
+                size: _iconSize, color: OrionColors.shapeBrand),
+            const SizedBox(width: _gap),
             Flexible(
                 child:
                     Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
             const Icon(Icons.keyboard_arrow_down_rounded,
-                size: 18, color: OrionColors.shapeSecondary),
+                size: _iconSize, color: OrionColors.shapeSecondary),
           ],
         ),
       ),
