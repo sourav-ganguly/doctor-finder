@@ -38,7 +38,9 @@ class OrionDoctorSearchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodyLarge!;
+    const controlSize = 42.0;
     final picker = DhakaAreaPicker(
+      height: controlSize,
       selectedArea: selectedArea,
       onAreaChanged: onAreaChanged,
     );
@@ -95,7 +97,7 @@ class OrionDoctorSearchCard extends StatelessWidget {
                           tooltip: 'Search doctors',
                           icon: const Icon(Icons.arrow_upward_rounded),
                           style: IconButton.styleFrom(
-                            fixedSize: const Size.square(42),
+                            fixedSize: const Size.square(controlSize),
                             tapTargetSize: MaterialTapTargetSize.padded,
                             visualDensity: VisualDensity.standard,
                             backgroundColor: OrionColors.surfaceBrand,
