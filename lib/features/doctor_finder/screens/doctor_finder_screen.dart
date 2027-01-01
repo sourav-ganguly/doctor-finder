@@ -67,6 +67,17 @@ class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
           )),
         );
 
+    final searchBar = SliverToBoxAdapter(
+      child: content(
+        OrionDoctorSearchCard(
+          controller: _searchController,
+          onSearchPressed: _handleSearch,
+          selectedArea: selectedArea,
+          onAreaChanged: _selectArea,
+        ),
+      ),
+    );
+
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
@@ -75,17 +86,22 @@ class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
             shrinkWrap: !hasSearch,
             slivers: [
               const OrionHomeAppBar(),
-              SliverToBoxAdapter(
-                child: content(
-                  OrionDoctorSearchCard(
-                    controller: _searchController,
-                    onSearchPressed: _handleSearch,
-                    selectedArea: selectedArea,
-                    onAreaChanged: _selectArea,
-                  ),
-                ),
-              ),
-              if (hasSearch)
+              if (!hasSearch)
+                SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    // Mirror the logo height and gap below the input to center it.
+                    const gap = 24.0;
+                    return SliverPadding(
+                      padding: EdgeInsets.only(
+                        top: gap,
+                        bottom: constraints.precedingScrollExtent + gap,
+                      ),
+                      sliver: searchBar,
+                    );
+                  },
+                )
+              else ...[
+                searchBar,
                 ref.watch(doctorListProvider(query)).when(
                       loading: () => message(const CircularProgressIndicator()),
                       error: (error, stackTrace) => message(
@@ -110,6 +126,7 @@ class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
                         );
                       },
                     ),
+              ],
             ],
           ),
         ),

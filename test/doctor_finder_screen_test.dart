@@ -49,7 +49,8 @@ class _Repository implements DoctorRepository {
 
 void main() {
   for (final size in [const Size(1280, 900), const Size(375, 700)]) {
-    testWidgets('logo and search stay centered until submission at $size',
+    testWidgets(
+        'search stays centered below the logo until submission at $size',
         (tester) async {
       await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -65,11 +66,9 @@ void main() {
       final logo = find.descendant(of: header, matching: find.byType(Image));
       final search = find.byType(OrionDoctorSearchCard);
       void expectCentered() {
-        final group =
-            tester.getRect(header).expandToInclude(tester.getRect(search));
-        expect(group.center, page.center);
+        expect(tester.getCenter(search), page.center);
         expect(tester.getCenter(logo).dx, page.center.dx);
-        expect(tester.getCenter(search).dx, page.center.dx);
+        expect(tester.getRect(search).top - tester.getRect(header).bottom, 24);
       }
 
       expectCentered();
