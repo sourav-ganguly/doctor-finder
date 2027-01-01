@@ -46,6 +46,21 @@ Run on web:
 fvm flutter run -d chrome
 ```
 
+## Continuous integration
+
+GitHub Actions runs **Flutter CI** on pull requests and pushes to `main` or
+`develop`. You can also start it from the Actions tab. The job runs the test
+suite, including a check that the app reaches doctor search, then launches
+the release build in headless Chrome and exits. It does not deploy to Firebase.
+
+To run the same checks locally with Chrome installed, use
+
+```bash
+fvm flutter pub get
+fvm flutter test --no-pub
+fvm flutter run -d chrome --release --web-run-headless --no-resident --no-pub
+```
+
 ## Build
 
 ```bash
