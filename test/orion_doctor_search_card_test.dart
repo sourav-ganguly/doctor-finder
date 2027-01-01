@@ -45,7 +45,7 @@ void main() {
     expect(dhakaAreas, isNot(contains('Mirpur DOHS')));
   });
 
-  testWidgets('area and send buttons have matching visible heights',
+  testWidgets('composer centers single-line text and both buttons',
       (tester) async {
     await pumpCard(tester, width: 760);
     final area = find.widgetWithText(TextButton, 'All Dhaka');
@@ -60,8 +60,12 @@ void main() {
       final sendRect = surface(find.byType(IconButton));
       expect(areaRect.height, sendRect.height);
       expect(areaRect.center.dy, sendRect.center.dy);
+      if (!input.contains('\n')) {
+        expect(tester.getCenter(find.byType(EditableText)).dy,
+            closeTo(sendRect.center.dy, 0.5));
+      }
     }
-  });
+  }, variant: TargetPlatformVariant.all());
 
   for (final input in {
     'wrapped': List.filled(15, 'headache').join(' '),
