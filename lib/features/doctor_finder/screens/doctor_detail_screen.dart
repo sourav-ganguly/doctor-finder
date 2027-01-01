@@ -4,12 +4,10 @@ import '../models/doctor_data_model.dart';
 
 class DoctorDetailScreen extends StatelessWidget {
   final DoctorDataModel doctor;
-  final String address;
 
   const DoctorDetailScreen({
     super.key,
     required this.doctor,
-    required this.address,
   });
 
   @override
@@ -48,7 +46,7 @@ class DoctorDetailScreen extends StatelessWidget {
             _buildInfoSection(
               context,
               title: 'Location',
-              content: address,
+              content: doctor.displayAddress,
             ),
             _buildInfoSection(
               context,

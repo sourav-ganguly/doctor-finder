@@ -29,13 +29,24 @@ class _Repository implements DoctorRepository {
         clinics: ['Clinic, Panthapath'],
         chambers: ['Chamber, MIRPUR-10'],
       ),
+      DoctorDataModel(
+        id: 2,
+        name: 'Dr Ahmed',
+        speciality: 'Medicine',
+        educationalDegree: 'MBBS',
+        description: '',
+        title: 'Consultant',
+        location: 'Dhaka',
+        clinics: [],
+        chambers: ['Chamber, Bashundhara'],
+      ),
     ];
   }
 }
 
 void main() {
   testWidgets(
-      'area filters the same symptom search and shows the matching address',
+      'area selection leaves symptom results and practice addresses unchanged',
       (tester) async {
     final repository = _Repository();
     await tester.pumpWidget(ProviderScope(
@@ -60,27 +71,33 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    void expectAllDoctors() {
+      expect(find.text('Dr Khan'), findsOneWidget);
+      expect(find.text('Clinic, Panthapath'), findsOneWidget);
+      expect(find.text('Dr Ahmed'), findsOneWidget);
+      expect(find.text('Chamber, Bashundhara'), findsOneWidget);
+    }
+
     await tester.enterText(find.byType(TextField), ' Headache ');
     await select('All Dhaka', 'Mirpur');
     expect(repository.searches, isEmpty);
     await tester.tap(find.byTooltip('Search doctors'));
     await tester.pumpAndSettle();
-    expect(find.text('Chamber, MIRPUR-10'), findsOneWidget);
-    expect(find.text('Clinic, Panthapath'), findsNothing);
+    expect(find.text('Mirpur'), findsOneWidget);
+    expectAllDoctors();
 
     await tester.tap(find.text('Dr Khan'));
     await tester.pumpAndSettle();
-    expect(find.text('Chamber, MIRPUR-10'), findsOneWidget);
+    expect(find.text('Clinic, Panthapath'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
     await select('Mirpur', 'Uttara');
-    expect(find.text('Dr Khan'), findsNothing);
-    expect(find.text('No matching doctors in Uttara.'), findsOneWidget);
-    await tester.tap(find.text('Show all Dhaka'));
-    await tester.pumpAndSettle();
+    expect(find.text('Uttara'), findsOneWidget);
+    expectAllDoctors();
+    await select('Uttara', 'All Dhaka');
     expect(find.text('All Dhaka'), findsOneWidget);
-    expect(find.text('Clinic, Panthapath'), findsOneWidget);
+    expectAllDoctors();
     expect(repository.searches, ['headache']);
   });
 }
