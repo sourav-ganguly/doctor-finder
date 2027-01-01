@@ -5,12 +5,10 @@ import '../screens/doctor_detail_screen.dart';
 
 class OrionDoctorListItemCard extends StatelessWidget {
   final DoctorDataModel doctor;
-  final String address;
 
   const OrionDoctorListItemCard({
     super.key,
     required this.doctor,
-    required this.address,
   });
 
   @override
@@ -24,8 +22,7 @@ class OrionDoctorListItemCard extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) =>
-                  DoctorDetailScreen(doctor: doctor, address: address),
+              builder: (context) => DoctorDetailScreen(doctor: doctor),
             ),
           );
         },
@@ -63,7 +60,7 @@ class OrionDoctorListItemCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      address,
+                      doctor.displayAddress,
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),

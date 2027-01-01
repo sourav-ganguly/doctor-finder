@@ -42,7 +42,8 @@ class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
   @override
   Widget build(BuildContext context) {
     final selectedArea = ref.watch(doctorAreaProvider);
-    final matches = ref.watch(doctorMatchesProvider);
+    final query = ref.watch(doctorSearchProvider);
+    final doctors = ref.watch(doctorListProvider(query));
     final size = MediaQuery.sizeOf(context);
     final isDesktop = size.width >= 900 && size.height >= 600;
 
@@ -82,7 +83,7 @@ class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
                 ),
               ),
             ),
-            matches.when(
+            doctors.when(
               loading: () => message(const CircularProgressIndicator()),
               error: (error, stackTrace) => message(
                 Text(
@@ -91,31 +92,16 @@ class _DoctorFinderScreenState extends ConsumerState<DoctorFinderScreen> {
                 ),
               ),
               data: (results) {
-                if (results.isEmpty &&
-                    ref.read(doctorSearchProvider).isNotEmpty) {
-                  return message(Column(
-                    children: [
-                      Text(
-                        selectedArea == null
-                            ? 'No doctors matched your search.'
-                            : 'No matching doctors in $selectedArea.',
-                        textAlign: TextAlign.center,
-                      ),
-                      if (selectedArea != null)
-                        TextButton(
-                          onPressed: () => _selectArea(null),
-                          child: const Text('Show all Dhaka'),
-                        ),
-                    ],
+                if (results.isEmpty && query.isNotEmpty) {
+                  return message(const Text(
+                    'No doctors matched your search.',
+                    textAlign: TextAlign.center,
                   ));
                 }
                 return SliverList.builder(
                   itemCount: results.length,
                   itemBuilder: (context, index) => content(
-                    OrionDoctorListItemCard(
-                      doctor: results[index].doctor,
-                      address: results[index].address,
-                    ),
+                    OrionDoctorListItemCard(doctor: results[index]),
                   ),
                 );
               },

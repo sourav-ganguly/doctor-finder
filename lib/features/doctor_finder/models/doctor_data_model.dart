@@ -23,6 +23,9 @@ class DoctorDataModel {
     required this.title,
   });
 
+  String get displayAddress =>
+      clinics.firstOrNull ?? chambers.firstOrNull ?? location;
+
   factory DoctorDataModel.fromJson(Map<String, dynamic> json) {
     return DoctorDataModel(
       name: json['name'] as String,
