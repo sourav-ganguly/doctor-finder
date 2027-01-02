@@ -50,8 +50,13 @@ fvm flutter run -d chrome
 
 GitHub Actions runs **Flutter CI** on pull requests and pushes to `main` or
 `develop`. You can also start it from the Actions tab. The job runs the test
-suite, including a check that the app reaches doctor search, then launches
-the release build in headless Chrome and exits. It does not deploy to Firebase.
+suite, launches the app in headless Chrome, and builds the release website.
+Only a merged PR into `main` can publish to [Firebase Hosting](https://find-the-doc.web.app).
+Direct pushes, PR checks, and manual runs do not deploy.
+
+Before the first merge, complete the [one-time Google Cloud setup](docs/firebase-hosting.md).
+The deployment job uses the same run’s `build/web` artifact and skips a release
+if another commit has already reached `main`.
 
 To run the same checks locally with Chrome installed, use
 
@@ -59,6 +64,7 @@ To run the same checks locally with Chrome installed, use
 fvm flutter pub get
 fvm flutter test --no-pub
 fvm flutter run -d chrome --release --web-run-headless --no-resident --no-pub
+fvm flutter build web --release --no-pub
 ```
 
 ## Build
@@ -69,7 +75,7 @@ fvm flutter build ios
 fvm flutter build web
 ```
 
-## Deploy Web to Firebase Hosting
+## Manual Firebase Hosting deployment
 
 1) Install Firebase CLI:
 
@@ -82,7 +88,7 @@ firebase login
 
 ```bash
 fvm flutter build web
-firebase deploy
+firebase deploy --only hosting --project find-the-doc
 ```
 
 ## IDE Setup (VSCode)
